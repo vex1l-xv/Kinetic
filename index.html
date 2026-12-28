@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kinetic</title>
+  <meta name="description" content="A calm, fast news reader with AI explanations.">
+  <meta name="theme-color" content="#fcfcfb">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..800;1,6..72,400..700&display=swap">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip" href="#feed">Skip to stories</a>
+
+  <header class="topbar">
+    <button class="icon-btn" data-action="drawer" aria-label="Open menu"><svg><use href="#i-menu"/></svg></button>
+    <span class="topbar-title" aria-hidden="true">Kinetic</span>
+    <button class="icon-btn" data-action="refresh" aria-label="Refresh stories"><svg><use href="#i-refresh"/></svg></button>
+    <button class="icon-btn" data-action="settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+  </header>
+
+  <main>
+    <div class="masthead">
+      <h1>Kinetic</h1>
+      <p><span id="dateline"></span><span id="netstate" role="status"></span></p>
+    </div>
+
+    <form class="search" id="search" role="search" hidden>
+      <svg><use href="#i-search"/></svg>
+      <input id="q" type="search" placeholder="Search stories" aria-label="Search stories" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="text-btn" data-action="search-close">Cancel</button>
+    </form>
+
+    <h2 class="view-title" id="viewTitle">Today</h2>
+    <div id="feed" tabindex="-1"></div>
+  </main>
+
+  <nav class="dock" aria-label="Main">
+    <button class="icon-btn" data-action="drawer" aria-label="Sections and profile"><svg><use href="#i-menu"/></svg></button>
+    <div class="tabs" id="tabs">
+      <span class="tab-pill" aria-hidden="true"></span>
+      <button data-tab="today" aria-current="page"><svg><use href="#i-today"/></svg>Today</button>
+      <button data-tab="foryou"><svg><use href="#i-stack"/></svg>For You</button>
+      <button data-tab="later"><svg><use href="#i-mark"/></svg>For Later</button>
+    </div>
+    <button class="icon-btn" data-action="search" aria-label="Search"><svg><use href="#i-search"/></svg></button>
+  </nav>
+
+  <dialog class="drawer" id="drawer" aria-label="Profile and sections">
+    <div class="panel">
+      <div class="drawer-head">
+        <div class="profile" id="profile"></div>
+        <button class="icon-btn" data-close aria-label="Close menu"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <h2>Sections</h2>
+      <p class="hint">Switch on what you want. Drag to set the order of For You.</p>
+      <ul class="rows" id="sectionList"></ul>
+      <form class="add" id="addSection">
+        <input name="kw" placeholder="Add a topic, e.g. space" aria-label="New topic or keyword" maxlength="40" required>
+        <button>Add</button>
+      </form>
+      <h2>Sources</h2>
+      <ul class="rows" id="sourceList"></ul>
+      <button class="drawer-link" data-action="settings"><svg><use href="#i-gear"/></svg>Settings</button>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="sheet" aria-label="Story">
+    <div class="panel">
+      <div class="grab" aria-hidden="true"></div>
+      <button class="icon-btn sheet-close" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="settings" aria-labelledby="setTitle">
+    <form class="panel" id="settingsForm">
+      <h2 id="setTitle">Settings</h2>
+      <label for="key">Google AI Studio API key</label>
+      <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Gemini key">
+      <p class="hint">Stored only in this browser and sent only to Google. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a></p>
+      <label for="model">Model</label>
+      <input id="model" list="models" spellcheck="false">
+      <datalist id="models"></datalist>
+      <p class="hint" id="modelHint">Used by Explain.</p>
+      <div class="actions">
+        <button type="button" class="btn" data-action="list-models">Check key</button>
+        <button type="button" class="btn" data-action="clear-cache">Clear explanations</button>
+      </div>
+      <div class="actions end">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button class="btn primary">Save settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status"></div>
+
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19 3v4.5h-4.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-today" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></symbol>
+    <symbol id="i-stack" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2.5"/><path d="M7 4.5h10"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 24 24"><path d="M6.5 4h11v16L12 16l-5.500 4z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.8 5 3 8.200 9 9-6 .8-8.200 4-9 9-.8-5-3-8.200-9-9 6-.8 8.200-4 9-9z"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><path d="M8 9h8M8 15h8"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M9 6.500v11l9-5.500z"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M8 16 17 7M9 7h8v8"/></symbol>
+  </svg>
+
+  <noscript><p class="empty">Kinetic needs JavaScript to load stories.</p></noscript>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
